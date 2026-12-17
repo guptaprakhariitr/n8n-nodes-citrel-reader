@@ -1,0 +1,8 @@
+dist
+node_modules
+.env
+.env.*
+*.pem
+*.key
+.mcp.json
+.DS_Store

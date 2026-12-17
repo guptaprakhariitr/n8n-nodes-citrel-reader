@@ -1,0 +1,39 @@
+{
+  "node": "n8n-nodes-citrel-reader.citrelReader",
+  "nodeVersion": "1.0",
+  "codexVersion": "1.0",
+  "categories": [
+    "Data & Storage",
+    "AI"
+  ],
+  "resources": {
+    "primaryDocumentation": [
+      {
+        "url": "https://reader.citrel.ai/guides/web-reading-in-n8n-langchain-llamaindex-crewai#n8n"
+      }
+    ],
+    "credentialDocumentation": [
+      {
+        "url": "https://reader.citrel.ai/docs#key"
+      }
+    ]
+  },
+  "subcategories": {
+    "AI": [
+      "Root Nodes",
+      "Tools"
+    ],
+    "Tools": [
+      "Other Tools"
+    ]
+  },
+  "alias": [
+    "markdown",
+    "scrape",
+    "web page",
+    "url",
+    "pdf",
+    "fetch",
+    "crawl"
+  ]
+}

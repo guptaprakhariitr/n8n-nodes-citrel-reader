@@ -1,0 +1,62 @@
+{
+  "name": "n8n-nodes-citrel-reader",
+  "version": "0.2.0",
+  "description": "n8n node for Citrel Reader: read public web pages, JavaScript apps and PDFs as clean markdown. Works without a key for 20 free reads a day.",
+  "keywords": [
+    "n8n-community-node-package",
+    "n8n",
+    "web scraping",
+    "url to markdown",
+    "markdown",
+    "pdf",
+    "rag",
+    "ai agent",
+    "citrel"
+  ],
+  "license": "MIT",
+  "homepage": "https://reader.citrel.ai/guides/web-reading-in-n8n-langchain-llamaindex-crewai",
+  "author": {
+    "name": "Citrel",
+    "email": "reachout@citrel.ai"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/guptaprakhariitr/n8n-nodes-citrel-reader.git"
+  },
+  "bugs": {
+    "url": "https://github.com/guptaprakhariitr/n8n-nodes-citrel-reader/issues",
+    "email": "reachout@citrel.ai"
+  },
+  "scripts": {
+    "build": "n8n-node build",
+    "build:watch": "tsc --watch",
+    "dev": "n8n-node dev",
+    "lint": "n8n-node lint",
+    "lint:fix": "n8n-node lint --fix",
+    "release": "n8n-node release",
+    "prepublishOnly": "n8n-node prerelease"
+  },
+  "files": [
+    "dist"
+  ],
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "strict": true,
+    "credentials": [
+      "dist/credentials/CitrelReaderApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/CitrelReader/CitrelReader.node.js"
+    ]
+  },
+  "devDependencies": {
+    "@n8n/node-cli": "^1.6.4",
+    "eslint": "9.39.4",
+    "prettier": "3.8.3",
+    "release-it": "21.2.0",
+    "typescript": "5.9.3"
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  }
+}
