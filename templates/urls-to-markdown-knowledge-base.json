@@ -1,0 +1,52 @@
+{
+  "name": "Turn a list of web pages and PDFs into markdown for an AI knowledge base",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a1b2c3d4-0001-4000-8000-000000000001",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Put your pages here, one per line. Web pages, PDFs and JavaScript apps all work.\n// To read the list from Google Sheets instead, replace this node with a Google Sheets node that outputs a \"url\" column.\nconst urls = [\n  'https://www.rfc-editor.org/rfc/rfc2119.txt',\n  'https://example.com',\n];\nreturn urls.map((url) => ({ json: { url } }));"
+      },
+      "id": "a1b2c3d4-0002-4000-8000-000000000002",
+      "name": "List of URLs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [220, 0]
+    },
+    {
+      "parameters": {
+        "operation": "readPage",
+        "url": "={{ $json.url }}",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0003-4000-8000-000000000003",
+      "name": "Read as markdown",
+      "type": "n8n-nodes-citrel-reader.citrelReader",
+      "typeVersion": 1,
+      "position": [440, 0],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// One clean record per page, ready to embed or store. Pages that failed (bot check, login, scan) are kept with the reason.\nreturn $input.all().map((item) => {\n  const r = item.json;\n  return { json: {\n    url: r.url || r.finalUrl || null,\n    title: r.title || null,\n    ok: r.ok === true,\n    markdown: r.ok ? r.markdown : null,\n    chars: r.ok ? (r.markdown || '').length : 0,\n    problem: r.ok ? null : (r.blocked?.reason || r.error?.code || r.error?.message || 'failed'),\n  } };\n});"
+      },
+      "id": "a1b2c3d4-0004-4000-8000-000000000004",
+      "name": "Records for the knowledge base",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [660, 0]
+    }
+  ],
+  "connections": {
+    "Start": { "main": [[{ "node": "List of URLs", "type": "main", "index": 0 }]] },
+    "List of URLs": { "main": [[{ "node": "Read as markdown", "type": "main", "index": 0 }]] },
+    "Read as markdown": { "main": [[{ "node": "Records for the knowledge base", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}
