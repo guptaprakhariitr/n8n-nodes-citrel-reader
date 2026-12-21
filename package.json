@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-citrel-reader",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "n8n node for Citrel Reader: read public web pages, JavaScript apps and PDFs as clean markdown. Works without a key for 20 free reads a day.",
   "keywords": [
     "n8n-community-node-package",

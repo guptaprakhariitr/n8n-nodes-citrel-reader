@@ -156,7 +156,7 @@ export class CitrelReader implements INodeType {
 					continue;
 				}
 				if (err.code === 'keyless_limit') {
-					throw new NodeOperationError(this.getNode(), 'The free reads of this network are used up for today', {
+					throw new NodeOperationError(this.getNode(), (err.message as string) || 'Free reads without a key are limited right now', {
 						itemIndex: i,
 						description: 'Add a Citrel Reader API credential. You get a key with a free trial at https://reader.citrel.ai/start (one click, no card).',
 					});

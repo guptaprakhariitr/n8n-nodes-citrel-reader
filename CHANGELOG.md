@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- When free reads without a key are paused, the node shows the service's own message (for example a daily limit, or high demand) and how to add a key.
+
 ## 0.2.0
 
 - Works without a key: 20 free page reads a day per network.
