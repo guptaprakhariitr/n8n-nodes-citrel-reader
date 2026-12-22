@@ -3,60 +3,60 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Turn web pages and PDFs into markdown for an AI knowledge base\n\n**Who it's for:** anyone building a RAG index, a chatbot knowledge base or an archive from a list of public pages.\n\n**What it does**\n1. **List of URLs** holds your pages (web pages, PDFs, JavaScript-heavy pages). Empty lines and duplicates are dropped.\n2. **Read as markdown** reads each page with the Citrel Reader community node: clean markdown, tables kept, menus and cookie banners removed. Long pages are read in parts and joined.\n3. **Records for the knowledge base** gives one record per page: url, title, markdown, chars, and for pages that could not be read, the reason (bot check, login, robots.txt) and a next step.\n\n**Setup**\n- Install the community node package `n8n-nodes-citrel-reader` (tested with 0.2.1 on n8n 1.x, self-hosted): Settings > Community nodes > Install. Guide: https://docs.n8n.io/integrations/community-nodes/installation/\n- Credential is optional: without one you get a small number of free reads per day. For more, add a **Citrel Reader API** credential with a key from https://reader.citrel.ai/start (free trial, no card).\n- Edit the list in **List of URLs**, then click **Execute workflow**.\n- Connect the output to your vector store (Pinecone, Qdrant, Supabase) or to Google Drive or Notion.\n\n**Limits**\n- Public pages only. Pages behind a login, bot checks and robots.txt refusals are not read; they come back as records with ok = false and the reason, and are not charged.\n- Scanned PDFs without a text layer return no text.\n- Each run reads every page again. To avoid duplicates in your store, upsert by url.",
-        "height": 760,
-        "width": 500,
+        "content": "## Convert web pages and PDFs to markdown chunks for RAG\n\n**Who it's for:** anyone building a RAG index, a chatbot knowledge base or an archive from a list of public pages.\n\n**How it works**\n1. **Settings: chunk size** holds the chunk size and overlap (characters).\n2. **List of URLs** holds your pages (web pages, PDFs, JavaScript-heavy pages). Empty lines and duplicates are dropped.\n3. **Read as markdown** reads each page with the Citrel Reader community node: clean markdown, tables kept, menus and cookie banners removed. Long pages are read in parts and joined.\n4. **Records for the knowledge base** makes one record per page: url, title, markdown, and for pages that could not be read, the reason and a next step.\n5. **Page read?** sends good pages to **Split into chunks** (heading-aware chunks with id, url, title and chunk index, ready to embed) and the rest to **Report pages not read**.\n\n**Setup**\n- Install the community node package `n8n-nodes-citrel-reader` (tested with 0.2.1 on n8n 2.50, self-hosted): Settings > Community nodes > Install. Guide: https://docs.n8n.io/integrations/community-nodes/installation/\n- A credential is optional: without one you get a small number of free reads per day. For more, add a **Citrel Reader API** credential with a key from https://reader.citrel.ai/start (free trial, no card).\n- Edit **List of URLs** and **Settings: chunk size**, then click **Execute workflow**.\n- Connect **Split into chunks** to an embeddings node and your vector store (Pinecone, Qdrant, Supabase). Use `id` as the record id, so a rerun updates chunks instead of adding duplicates.\n\n**Limits**\n- Public pages only. Pages behind a login, bot checks and robots.txt refusals are not read; they appear in the report with the reason and are not charged.\n- Scanned PDFs without a text layer return no text.\n- If a page gets shorter, old chunks with a higher index stay in your store; delete by url before you upsert if that matters.",
+        "height": 900,
+        "width": 560,
         "color": 4
       },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -560,
-        -260
+        -620,
+        -320
       ],
       "name": "Overview"
     },
     {
       "parameters": {
-        "content": "### 1. Your pages\nOne URL per line in the list. To use a Google Sheet instead, replace this node with a Google Sheets node that outputs a `url` column.",
-        "height": 330,
-        "width": 240
+        "content": "### 1. Inputs\nSet the chunk size, then list your pages. To use a Google Sheet instead, replace **List of URLs** with a Google Sheets node that outputs a `url` column.",
+        "height": 380,
+        "width": 460
       },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
         200,
-        -200
+        -240
       ],
-      "name": "Note: your pages"
+      "name": "Note: inputs"
     },
     {
       "parameters": {
-        "content": "### 2. Read and clean\nCitrel Reader node, operation **Read Page**. Set to continue on error, so one bad page never stops the run.",
-        "height": 330,
-        "width": 240
+        "content": "### 2. Read and clean\nCitrel Reader node, operation **Read Page**. It continues on error, so one bad page never stops the run. Each page becomes one record.",
+        "height": 380,
+        "width": 460
       },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        500,
-        -200
+        660,
+        -240
       ],
-      "name": "Note: read and clean"
+      "name": "Note: read"
     },
     {
       "parameters": {
-        "content": "### 3. Records\nOne record per page. Filter on `ok` before you embed, and keep the failed ones to review.",
-        "height": 330,
-        "width": 240
+        "content": "### 3. Chunks and report\nGood pages become chunks ready to embed. Pages that could not be read go to one report item with the reason and a next step.",
+        "height": 560,
+        "width": 460
       },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        800,
-        -200
+        1120,
+        -240
       ],
-      "name": "Note: records"
+      "name": "Note: outputs"
     },
     {
       "parameters": {},
@@ -71,6 +71,34 @@
     },
     {
       "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "chunk_size",
+              "value": 2000,
+              "type": "number"
+            },
+            {
+              "id": "a2",
+              "name": "chunk_overlap",
+              "value": 200,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        0
+      ],
+      "name": "Settings: chunk size"
+    },
+    {
+      "parameters": {
         "jsCode": "// Put your pages here. Web pages, PDFs and JavaScript-heavy pages all work.\n// To read the list from Google Sheets instead, replace this node with a Google Sheets node that outputs a \"url\" column.\nconst urls = [\n  'https://www.rfc-editor.org/rfc/rfc2119.txt',\n  'https://example.com',\n];\n// Drop empty lines and duplicates, so each page is read once.\nconst clean = [...new Set(urls.map((u) => String(u || '').trim()).filter((u) => /^https?:\\/\\//i.test(u)))];\nif (clean.length === 0) throw new Error('Add at least one URL that starts with http:// or https:// to the list.');\nreturn clean.map((url) => ({ json: { url } }));"
       },
       "id": "a1b2c3d4-0002-4000-8000-000000000002",
@@ -78,7 +106,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        260,
+        480,
         0
       ]
     },
@@ -93,7 +121,7 @@
       "type": "n8n-nodes-citrel-reader.citrelReader",
       "typeVersion": 1,
       "position": [
-        560,
+        700,
         0
       ],
       "continueOnFail": true,
@@ -108,13 +136,81 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        860,
+        920,
         0
       ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1140,
+        0
+      ],
+      "name": "Page read?"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Split each page into chunks for embedding. Splits at headings first, then by size, with overlap.\nconst size = Number($('Settings: chunk size').first().json.chunk_size) || 2000;\nconst overlap = Math.min(Number($('Settings: chunk size').first().json.chunk_overlap) || 0, Math.floor(size / 2));\nconst out = [];\nfor (const item of $input.all()) {\n  const { url, title, markdown } = item.json;\n  // Sections start at a markdown heading; the heading stays with its text.\n  const sections = markdown.split(/\\n(?=#{1,3} )/);\n  const pieces = [];\n  for (const s of sections) {\n    if (s.length <= size) { pieces.push(s); continue; }\n    // Cut at a line break, else at a space, so no chunk starts or ends mid-word.\n    let i = 0;\n    while (i < s.length) {\n      let end = Math.min(i + size, s.length);\n      if (end < s.length) {\n        const nl = s.lastIndexOf('\\n', end);\n        const sp = s.lastIndexOf(' ', end);\n        end = nl > i + size / 2 ? nl : (sp > i + size / 2 ? sp : end);\n      }\n      pieces.push(s.slice(i, end));\n      if (end >= s.length) break;\n      let next = Math.max(end - overlap, i + 1);\n      const sp2 = s.indexOf(' ', next);\n      if (sp2 > 0 && sp2 < end) next = sp2 + 1;\n      i = next;\n    }\n  }\n  // Join small neighbours so chunks are not tiny.\n  const chunks = [];\n  for (const p of pieces) {\n    if (chunks.length && chunks[chunks.length - 1].length + p.length + 1 <= size) chunks[chunks.length - 1] += '\\n' + p;\n    else chunks.push(p);\n  }\n  chunks.forEach((text, i) => out.push({ json: { id: `${url}#${i}`, url, title, chunk_index: i, chunk_count: chunks.length, text: text.trim() } }));\n}\nreturn out;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1380,
+        -100
+      ],
+      "name": "Split into chunks"
+    },
+    {
+      "parameters": {
+        "jsCode": "// One summary item for pages that could not be read, so you can fix or replace them.\nconst failed = $input.all().map((i) => ({ url: i.json.url, problem: i.json.problem, next_step: i.json.next_step }));\nreturn [{ json: { failed_count: failed.length, failed } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1380,
+        120
+      ],
+      "name": "Report pages not read"
     }
   ],
   "connections": {
     "Start": {
+      "main": [
+        [
+          {
+            "node": "Settings: chunk size",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings: chunk size": {
       "main": [
         [
           {
@@ -141,6 +237,35 @@
         [
           {
             "node": "Records for the knowledge base",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Records for the knowledge base": {
+      "main": [
+        [
+          {
+            "node": "Page read?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Page read?": {
+      "main": [
+        [
+          {
+            "node": "Split into chunks",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Report pages not read",
             "type": "main",
             "index": 0
           }
