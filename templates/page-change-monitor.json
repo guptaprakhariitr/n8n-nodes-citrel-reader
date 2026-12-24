@@ -1,0 +1,556 @@
+{
+  "name": "Email me when competitor, pricing, docs or policy pages change",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Email me when competitor, pricing, docs or policy pages change\n\n**Who it's for:** product, sales, legal and developer teams that must notice when a public page changes: a competitor's prices, a supplier's terms, an API changelog, a PDF price list.\n\n**What you get:** one email per run, only when something changed. For each page it lists the lines that were added and removed. A page that could not be read is reported once, with the reason.\n\n### How it works\n1. Every morning the workflow reads each page as clean markdown with the Citrel Reader node. Menus and cookie banners are removed, so layout changes do not cause false alerts. Web pages, JavaScript apps and PDFs work.\n2. Lines that match your ignore patterns (for example \"Updated 5 minutes ago\") are dropped.\n3. Each page is compared, line by line, with the last copy in an n8n Data Table. The workflow creates the table on the first run.\n4. If anything changed, you get the email. New copies are saved **after** the email is sent, so a failed email never loses a change: the next run reports it again.\n\n### Setup (about 5 minutes)\n1. Install the verified community node **Citrel Reader** (search for it in the node panel). A credential is optional: without a key you get 20 free page reads a day per network. For more, get a key with a free trial at https://reader.citrel.ai/start (no card) and add it as a **Citrel Reader API** credential.\n2. Put your pages in **Pages to watch**.\n3. In **Settings**, set `email_to` and `email_from`, and adjust the ignore patterns.\n4. Add your SMTP credential to **Send change email** (or swap it for Slack, Teams or Discord and use `{{ $json.text }}`).\n5. Run it once by hand to save the first copies (no email). Then activate it.\n\n### Good to know\n- Public pages only. A page behind a login, a bot check or a robots.txt rule is not read; you get the reason once, not every day.\n- The first 100,000 characters of each page are compared.\n- Moving a line without changing its text is not a change.\n- Tested on n8n 2.50 (self-hosted). n8n Data Tables must be available.",
+        "height": 1020,
+        "width": 600,
+        "color": 4
+      },
+      "id": "b16ab9d4-a1c1-5256-8fc2-7b92c13ae22f",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -700,
+        -520
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 1. Settings, storage and pages\nThe Data Table is created on the first run and reused after that.",
+        "height": 460,
+        "width": 880,
+        "color": 7
+      },
+      "id": "eef89c25-8a22-5872-83b6-ce29571559fd",
+      "name": "Note: inputs",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 2. Read and clean\nReads each page as markdown and continues on error, so one bad page never stops the run.",
+        "height": 460,
+        "width": 440,
+        "color": 7
+      },
+      "id": "9e57b8b5-f21d-5700-8524-255522e37f1d",
+      "name": "Note: read",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        840,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 3. Compare with the last copy\nGets the stored copy of each page and lists added and removed lines.",
+        "height": 460,
+        "width": 440,
+        "color": 7
+      },
+      "id": "e1cf828e-1353-5d94-9147-a03c9811d65a",
+      "name": "Note: compare",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1300,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 4. Alert first, then save\nCopies are saved only after the email went out.",
+        "height": 460,
+        "width": 1120,
+        "color": 7
+      },
+      "id": "579b934d-bc27-52f3-b838-19882160a42c",
+      "name": "Note: alert",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1760,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "a002e264-3abd-5372-b2d0-78a0ad4da7d1",
+      "name": "Every morning",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        -100
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "af994521-bd19-5d29-bdff-b12d94e7f72e",
+      "name": "Run by hand",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "s1",
+              "name": "email_to",
+              "value": "you@example.com",
+              "type": "string"
+            },
+            {
+              "id": "s2",
+              "name": "email_from",
+              "value": "alerts@example.com",
+              "type": "string"
+            },
+            {
+              "id": "s3",
+              "name": "ignore_patterns",
+              "value": "\\b\\d+ (second|minute|hour|day)s? ago\\b\n^(last )?updated:?\\s",
+              "type": "string"
+            },
+            {
+              "id": "s4",
+              "name": "min_changed_lines",
+              "value": 1,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d6aea6ac-72a6-52f9-bc8e-4e9efe58b5f3",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "table",
+        "operation": "create",
+        "tableName": "page_change_snapshots",
+        "columns": {
+          "column": [
+            {
+              "name": "url",
+              "type": "string"
+            },
+            {
+              "name": "title",
+              "type": "string"
+            },
+            {
+              "name": "content",
+              "type": "string"
+            },
+            {
+              "name": "problem",
+              "type": "string"
+            },
+            {
+              "name": "changed_at",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "createIfNotExists": true
+        }
+      },
+      "id": "6310e9f7-c796-56b6-a2b2-050536a7938e",
+      "name": "Create snapshot table if missing",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// One line per page. To use a Google Sheet instead, replace this node with a Google Sheets node that outputs a \"url\" column.\nconst pages = [\n  'https://docs.n8n.io/release-notes/',\n  'https://www.rfc-editor.org/rfc/rfc2119.txt',\n  'https://example.com/',\n];\nconst urls = [...new Set(pages.map((p) => p.trim()).filter(Boolean))];\nreturn urls.map((url) => ({ json: { url } }));"
+      },
+      "id": "a6ac7e85-bdd5-5434-b722-f46d94462515",
+      "name": "Pages to watch",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "readPage",
+        "url": "={{ $json.url }}",
+        "options": {}
+      },
+      "id": "ad0474cf-b544-524d-bd43-316ee92e3cca",
+      "name": "Read page as markdown",
+      "type": "n8n-nodes-citrel-reader.citrelReader",
+      "typeVersion": 1,
+      "position": [
+        900,
+        -20
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Turn each answer into { url, title, ok, content } and drop the lines you chose to ignore.\nconst patterns = String($('Settings').first().json.ignore_patterns || '').split('\\n').map((p) => p.trim()).filter(Boolean).map((p) => new RegExp(p, 'i'));\nconst pages = $('Pages to watch').all();\nreturn $input.all().map((item, i) => {\n  const r = item.json;\n  const url = pages[i]?.json.url ?? r.url;\n  const ok = r.ok === true && Boolean(r.markdown);\n  const lines = ok ? r.markdown.slice(0, 100000).split('\\n').map((l) => l.replace(/\\s+/g, ' ').trim()).filter((l) => l && !patterns.some((p) => p.test(l))) : [];\n  const error = typeof r.error === 'string' ? r.error : r.error?.message;\n  return { json: {\n    url, ok, title: r.title || url, content: lines.join('\\n'),\n    problem: ok ? '' : (r.blocked?.reason || r.error?.code || 'not read'),\n    next_step: ok ? '' : (r.blocked?.next_step || error || ''),\n  }, pairedItem: { item: i } };\n});"
+      },
+      "id": "ad5df3f5-7a4e-5a39-8a78-1f0cc9648397",
+      "name": "Clean page text",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "page_change_snapshots"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "url",
+              "condition": "eq",
+              "keyValue": "={{ $json.url }}"
+            }
+          ]
+        },
+        "returnAll": false,
+        "limit": 1
+      },
+      "id": "7e415a5f-aa8b-5f7e-a5ac-25a79ce5bb5b",
+      "name": "Get last copy",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1360,
+        -20
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Compare line by line. Repeated lines are counted, so a price that appears twice and changes once is found.\n// A page that cannot be read is reported once; the last good copy is kept, and the page is compared again when it can be read.\nconst last = new Map($input.all().filter((i) => i.json.url).map((i) => [i.json.url, i.json]));\nconst min = Number($('Settings').first().json.min_changed_lines) || 1;\nconst minus = (a, b) => {\n  const count = new Map();\n  for (const l of b) count.set(l, (count.get(l) || 0) + 1);\n  return a.filter((l) => { const n = count.get(l) || 0; if (n) count.set(l, n - 1); return !n; });\n};\nreturn $('Clean page text').all().map(({ json: page }) => {\n  const old = last.get(page.url);\n  const oldText = String(old?.content || '');\n  const base = { ...page, added: [], removed: [] };\n  if (!page.ok) return { json: { ...base, content: oldText, status: old?.problem === page.problem ? 'still not read' : 'not read' } };\n  if (!oldText) return { json: { ...base, status: 'first copy' } };\n  const now = page.content.split('\\n');\n  const before = oldText.split('\\n');\n  const added = minus(now, before);\n  const removed = minus(before, now);\n  if (added.length + removed.length >= min) return { json: { ...base, added, removed, status: 'changed' } };\n  // Unchanged. Keep the old copy, so small changes add up until they reach min_changed_lines.\n  return { json: { ...base, content: oldText, status: old.problem ? 'readable again' : 'same' } };\n});"
+      },
+      "id": "3f46f95d-7889-5933-a03f-329a629cdf99",
+      "name": "Compare with last copy",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1580,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// One item for the whole run: subject, text and what to send.\nconst all = $input.all().map((i) => i.json).filter((p) => p.url);\nconst changed = all.filter((p) => p.status === 'changed');\nconst failed = all.filter((p) => p.status === 'not read');\nconst show = (lines, sign) => lines.slice(0, 30).map((l) => `  ${sign} ${l.slice(0, 300)}`).join('\\n') + (lines.length > 30 ? `\\n  ... and ${lines.length - 30} more` : '');\nconst parts = changed.map((p) => [p.title === p.url ? '' : p.title, p.url, show(p.removed, '-'), show(p.added, '+')].filter(Boolean).join('\\n'));\nif (failed.length) parts.push('Could not be read (reported once):\\n' + failed.map((p) => `  ${p.url}: ${p.problem}. ${p.next_step}`).join('\\n'));\nconst plural = (n) => `${n} page${n === 1 ? '' : 's'}`;\nreturn [{ json: {\n  subject: changed.length ? `${plural(changed.length)} changed` : `${plural(failed.length)} could not be read`,\n  text: parts.join('\\n\\n'),\n  send: changed.length + failed.length > 0,\n  statuses: all.map((p) => ({ url: p.url, status: p.status })),\n} }];"
+      },
+      "id": "15e658d6-aa33-5e3f-8372-6bc843f6f39f",
+      "name": "Write report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1820,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c2",
+              "leftValue": "={{ $json.send }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "85142036-03e6-504a-81db-c0f7e03d5ecc",
+      "name": "Anything to report?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2040,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $('Settings').first().json.email_from }}",
+        "toEmail": "={{ $('Settings').first().json.email_to }}",
+        "subject": "={{ $json.subject }}",
+        "emailFormat": "text",
+        "text": "={{ $json.text }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "f3cac1e7-9564-55f9-9a4b-2e71b5a1df52",
+      "name": "Send change email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        2260,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Runs only after the email was sent (or was not needed). Unchanged pages are not written again.\nreturn $('Compare with last copy').all().map((i) => i.json)\n  .filter((p) => !['same', 'still not read'].includes(p.status))\n  .map((p) => ({ json: { url: p.url, title: p.title, content: p.content, problem: p.problem, changed_at: new Date().toISOString() } }));"
+      },
+      "id": "a72530fd-f05d-51de-a862-79101a02b704",
+      "name": "Copies to save",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2480,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "page_change_snapshots"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "url",
+              "condition": "eq",
+              "keyValue": "={{ $json.url }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": null,
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "a3cb8d35-4d76-59a9-9d3d-19b67b2aa87e",
+      "name": "Save new copy",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2700,
+        -20
+      ]
+    }
+  ],
+  "connections": {
+    "Every morning": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run by hand": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Create snapshot table if missing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create snapshot table if missing": {
+      "main": [
+        [
+          {
+            "node": "Pages to watch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pages to watch": {
+      "main": [
+        [
+          {
+            "node": "Read page as markdown",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read page as markdown": {
+      "main": [
+        [
+          {
+            "node": "Clean page text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean page text": {
+      "main": [
+        [
+          {
+            "node": "Get last copy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get last copy": {
+      "main": [
+        [
+          {
+            "node": "Compare with last copy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compare with last copy": {
+      "main": [
+        [
+          {
+            "node": "Write report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write report": {
+      "main": [
+        [
+          {
+            "node": "Anything to report?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send change email": {
+      "main": [
+        [
+          {
+            "node": "Copies to save",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Copies to save": {
+      "main": [
+        [
+          {
+            "node": "Save new copy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anything to report?": {
+      "main": [
+        [
+          {
+            "node": "Send change email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Copies to save",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
