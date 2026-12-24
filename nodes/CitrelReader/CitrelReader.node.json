@@ -3,8 +3,7 @@
   "nodeVersion": "1.0",
   "codexVersion": "1.0",
   "categories": [
-    "Data & Storage",
-    "AI"
+    "Data & Storage"
   ],
   "resources": {
     "primaryDocumentation": [
@@ -16,15 +15,6 @@
       {
         "url": "https://reader.citrel.ai/docs#key"
       }
-    ]
-  },
-  "subcategories": {
-    "AI": [
-      "Root Nodes",
-      "Tools"
-    ],
-    "Tools": [
-      "Other Tools"
     ]
   },
   "alias": [
