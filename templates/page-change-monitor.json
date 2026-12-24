@@ -118,13 +118,13 @@
             {
               "id": "s1",
               "name": "email_to",
-              "value": "you@example.com",
+              "value": "YOUR_EMAIL_ADDRESS",
               "type": "string"
             },
             {
               "id": "s2",
               "name": "email_from",
-              "value": "alerts@example.com",
+              "value": "YOUR_SENDER_ADDRESS",
               "type": "string"
             },
             {
